@@ -10,8 +10,7 @@ import {
   hook,
   ToolTask,
 } from "@earendil-works/pi-durable";
-import config from "../touka.config";
-import { systemPrompt } from "./config";
+import { config, systemPrompt } from "./config";
 import { sessionModels, modelError, compactionOverrides, defaultModel } from "./models";
 import { PiHarness } from "agents/harness/pi";
 import { Lifecycle } from "agents/lifecycle";

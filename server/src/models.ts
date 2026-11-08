@@ -4,7 +4,7 @@ import { builtinModels } from "@earendil-works/pi-ai/providers/all";
 import type { Provider } from "@earendil-works/pi-ai/models";
 import { configuredProviders } from "./provider-config";
 import { operatorProviders } from "./operator-providers";
-import toukaConfig from "../touka.config";
+import { config } from "./config";
 import type { Env } from "./env";
 import type { ModelSelection } from "@remote-agent/agent-contract";
 
@@ -79,13 +79,13 @@ export async function modelCatalog(env: Env) {
 }
 
 /**
- * The model new conversations start with: `touka.config.ts`, unless the environment names a complete
+ * The model new conversations start with: `config.ts`, unless the environment names a complete
  * other one (tests). Half an override is ignored, so a provider is never paired with another's model.
  */
 export function defaultModel(env: Env): ModelSelection {
   return env.MODEL_PROVIDER && env.MODEL_ID
     ? { provider: env.MODEL_PROVIDER, id: env.MODEL_ID }
-    : { provider: toukaConfig.model.provider, id: toukaConfig.model.id };
+    : { provider: config.model.provider, id: config.model.id };
 }
 
 if (import.meta.vitest) {

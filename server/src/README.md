@@ -119,7 +119,7 @@ Durable Object exports, plus the `DELIVERY` Queue and its consumer trigger. Nati
 | Name                                                                   | Contract                                                                                           |
 | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | `TEAM_AUTH`                                                            | Secret JSON members `{token,id,sessions,resources}`; fail closed                                   |
-| `model` in `touka.config.ts`                                           | Default pi-ai model; `MODEL_PROVIDER`/`MODEL_ID` env vars override it (tests)                      |
+| `model` in `src/config.ts`                                             | Default pi-ai model; deploy-time `MODEL_PROVIDER`/`MODEL_ID` secrets override it                   |
 | `MODEL_PROVIDERS`                                                      | Server-only `ProviderConfig[]` JSON; endpoints/models/auth secret names; see root README           |
 | SDK provider secret env names                                          | Arbitrary string Worker bindings resolved through pi-ai authContext; no fixed allowlist            |
 | `operator-providers.ts`                                                | Operator-owned typed SDK `Provider[]` registration for custom APIs/auth/metadata                   |

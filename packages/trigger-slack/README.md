@@ -40,7 +40,7 @@ Without `TOUKA_URL` the placeholder `https://touka.example.invalid` is sent, whi
 Besides `app_mention`, the app subscribes to `message.channels` and `message.groups` and needs the `channels:history` and `groups:history` scopes (adding scopes means reinstalling the app). Slack delivers these over the same HTTP Request URL as every other event; Socket Mode is not needed.
 
 - A mention in a thread is answered as before, with the people's messages since the agent last replied added in front (the whole thread when it has not spoken yet). History is context, so an unreadable thread is treated as empty rather than refused.
-- Except for the explicit controls above, a message in a thread **without** a mention is answered only when the agent already has a conversation for that thread, the sender is permitted by `actors` (including `"*"`), and a small classifier (`followUp` in `server/touka.config.ts`) judges the message to be meant for the agent. Anything else is acknowledged and ignored. A classifier failure counts as "not meant for the agent".
+- Except for the explicit controls above, a message in a thread **without** a mention is answered only when the agent already has a conversation for that thread, the sender is permitted by `actors` (including `"*"`), and a small classifier (`followUp` in `server/src/config.ts`) judges the message to be meant for the agent. Anything else is acknowledged and ignored. A classifier failure counts as "not meant for the agent".
 - The mention itself also arrives as a message event; that copy is ignored so a mention is never handled twice.
 
 ## ACK contract

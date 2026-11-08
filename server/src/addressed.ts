@@ -1,5 +1,5 @@
 import type { ConversationSample } from "@remote-agent/trigger-contract";
-import config from "../touka.config";
+import { config } from "./config";
 import type { Env } from "./env";
 import { sessionModels } from "./models";
 

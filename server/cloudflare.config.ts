@@ -6,13 +6,17 @@ const deliveryQueue = "touka-delivery";
 
 // Only declared secrets receive values from `.env.local` locally, and every declared secret is
 // required at deploy. Declare an integration's secrets here when you turn it on: Discord
-// (DISCORD_APPLICATION_ID, DISCORD_PUBLIC_KEY, DISCORD_GUILDS, DISCORD_ADMIN_TOKEN), MCP (MCP_SERVERS
-// and each header secret), operator providers (MODEL_PROVIDERS), and other model keys
-// (ANTHROPIC_API_KEY, OPENAI_API_KEY, GROQ_API_KEY, the Cloudflare AI Gateway trio).
+// (DISCORD_APPLICATION_ID, DISCORD_PUBLIC_KEY, DISCORD_GUILDS, DISCORD_ADMIN_TOKEN) and MCP
+// (MCP_SERVERS and each header secret).
 const secretNames = [
   "TEAM_AUTH",
   "OPENROUTER_API_KEY",
   "TYPESAFE_API_KEY",
+  // A deploy-time model override: `src/config.ts` unless both are set. Empty keeps the default.
+  "MODEL_PROVIDER",
+  "MODEL_ID",
+  // Operator-defined pi-ai providers: server-only JSON, no inline credentials.
+  "MODEL_PROVIDERS",
   "SLACK_SIGNING_SECRET",
   "SLACK_WORKSPACES",
   "SLACK_ADMIN_TOKEN",

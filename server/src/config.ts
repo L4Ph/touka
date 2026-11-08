@@ -1,7 +1,7 @@
 import type nodeAssert from "node:assert/strict";
 import type { ModelThinkingLevel } from "@earendil-works/pi-ai";
 
-/** How the agent behaves. Infrastructure and secrets live in `cloudflare.config.ts` and the environment. */
+/** How the agent behaves. Hardcoded here: there is no separate configuration file. */
 export interface ToukaConfig {
   /** The agent's identity and standing orders: the system prompt, before the language rule. */
   instructions: string;
@@ -22,11 +22,15 @@ export interface ToukaConfig {
    * for the agent, and the agent answers at or above `threshold`.
    */
   followUp: { model: { provider: string; id: string }; threshold: number };
-  /** Runs before every tool call. Return a reason to block the call, nothing to let it through. */
+  /**
+   * Runs before every tool call. Return a reason to block the call, nothing to let it through.
+   * Left unset: approvals are made by people, not by a filter.
+   */
   beforeTool?: (call: { name: string; arguments: Record<string, unknown> }) => string | undefined;
 }
 
-const defaults: ToukaConfig = {
+/** The settings in force. Infrastructure and secrets are in `cloudflare.config.ts` and the environment. */
+export const config: ToukaConfig = {
   instructions:
     "You are Touka, a general-purpose assistant that helps a team with their tasks. Keep replies short and conversational. " +
     "When asked to change code: work in your Linux sandbox. read, write, edit and bash run in a container with internet access, and your files are under /workspace. " +
@@ -38,31 +42,13 @@ const defaults: ToukaConfig = {
     "with inline comments and a decision. Say plainly what you could not verify: a check you did not run was not run. " +
     "Never claim a check passed that you did not run. " +
     "Respect repository settings. Never enable pull requests or change repository settings to complete a task; if pull requests are disabled, report the branch instead.",
-  model: { provider: "anthropic", id: "claude-sonnet-5-5" },
+  model: { provider: "openrouter", id: "deepseek/deepseek-v4.1-flash-1017" },
   retry: { maxRetries: 2, baseDelayMs: 500 },
   restartLimit: 3,
   maxTurns: 80,
   compaction: { reserve: 0.1, keepRecent: 0.15, background: 0.2 },
   followUp: { model: { provider: "typesafe", id: "jev-latest" }, threshold: 0.6 },
 };
-
-export function defineConfig(
-  config: Partial<Omit<ToukaConfig, "model" | "retry" | "compaction" | "followUp">> & {
-    model?: Partial<ToukaConfig["model"]>;
-    retry?: Partial<ToukaConfig["retry"]>;
-    compaction?: Partial<ToukaConfig["compaction"]>;
-    followUp?: Partial<ToukaConfig["followUp"]>;
-  } = {},
-): ToukaConfig {
-  return {
-    ...defaults,
-    ...config,
-    model: { ...defaults.model, ...config.model },
-    retry: { ...defaults.retry, ...config.retry },
-    compaction: { ...defaults.compaction, ...config.compaction },
-    followUp: { ...defaults.followUp, ...config.followUp },
-  };
-}
 
 /** Always appended to `instructions`, so a replacement of them cannot lose it. */
 const REPLY_LANGUAGE =
@@ -76,28 +62,18 @@ export function systemPrompt({ instructions }: ToukaConfig): string {
 if (import.meta.vitest) {
   const { test } = import.meta.vitest;
   const assert: typeof nodeAssert = (await import("node:assert/strict")).default;
-  const { default: config } = await import("../touka.config");
 
-  test("unset options fall back to defaults, and nested options merge field by field", () => {
-    const resolved = defineConfig({ retry: { maxRetries: 5 }, compaction: { reserve: 0.2 } });
-    assert.deepEqual(resolved.retry, { maxRetries: 5, baseDelayMs: 500 });
-    assert.deepEqual(resolved.compaction, { reserve: 0.2, keepRecent: 0.15, background: 0.2 });
-    assert.equal(resolved.restartLimit, 3);
-    assert.equal(resolved.maxTurns, 80);
-    assert.equal(defineConfig({ maxTurns: 10 }).maxTurns, 10);
-    assert.match(resolved.instructions, /timeout 180s git clone --depth 1 --filter=blob:none/);
+  test("the settings are complete", () => {
     assert.match(config.instructions, /timeout 180s git clone --depth 1 --filter=blob:none/);
+    assert.equal(config.restartLimit, 3);
+    assert.equal(config.maxTurns, 80);
+    assert.ok(config.compaction.reserve > 0 && config.compaction.reserve < 1);
   });
 
   test("the agent always replies in the user's language, whatever the instructions say", () => {
-    assert.match(systemPrompt(defineConfig()), /Reply in the language the user wrote in/);
-    const custom = systemPrompt(defineConfig({ instructions: "Be terse." }));
+    assert.match(systemPrompt(config), /Reply in the language the user wrote in/);
+    const custom = systemPrompt({ ...config, instructions: "Be terse." });
     assert.ok(custom.startsWith("Be terse. "));
     assert.match(custom, /Reply in the language the user wrote in/);
-  });
-
-  test("the shipped touka.config.ts is a complete, valid configuration", () => {
-    assert.ok(config.instructions.length > 0);
-    assert.ok(config.compaction.reserve > 0 && config.compaction.reserve < 1);
   });
 }

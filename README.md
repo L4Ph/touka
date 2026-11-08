@@ -31,7 +31,7 @@ vp run deploy
 
 ## Configure
 
-- Behavior (instructions, model, retries, compaction): [`server/touka.config.ts`](server/touka.config.ts)
+- Behavior (instructions, model, retries, compaction): [`server/src/config.ts`](server/src/config.ts)
 - Slack, GitHub, Discord, MCP: [`.env.example`](.env.example) and each package README under `packages/`
 - Deployment, API, models, limits: [docs/operations.md](docs/operations.md)
 - How the pieces fit: [docs/connections.md](docs/connections.md)

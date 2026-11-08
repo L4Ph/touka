@@ -18,7 +18,7 @@ export interface Env extends GitHubEnv, TriggerEnv {
   PI_DURABLE: DurableObjectNamespace<PiDurable>;
   // JSON array of {token, id, sessions, resources}; secret, never sent to clients.
   TEAM_AUTH?: string;
-  // Optional overrides of `touka.config.ts` `model`; not declared in production, used by tests.
+  // Optional overrides of `config.ts` `model`; not declared in production, used by tests.
   MODEL_PROVIDER?: string;
   MODEL_ID?: string;
   // Server-only JSON ProviderConfig[]. SDK auth resolves arbitrary string bindings.

@@ -27,7 +27,7 @@ Session access and outbound resource grants are separate. `GET /api/sessions` li
 
 ## Models
 
-Set `model` in `server/touka.config.ts` for the default. pi-ai's bundled providers are registered directly; configure their documented server secret names, such as `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, or `GROQ_API_KEY`. AI Gateway is optional, never an implicit route or fallback.
+Set `model` in `server/src/config.ts` for the default. pi-ai's bundled providers are registered directly; configure their documented server secret names, such as `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, or `GROQ_API_KEY`. AI Gateway is optional, never an implicit route or fallback.
 
 Register compatible endpoints with server-only `MODEL_PROVIDERS` JSON:
 
@@ -85,7 +85,7 @@ The endpoint returns 202 after durable acceptance, without waiting for model com
 | `GET /api/sessions/:id/operations/:operationId` | Durable operation status/result                                  |
 | `GET /api/sessions/:id/events`                  | Read-only authenticated [WebSocket stream](docs/event-stream.md) |
 
-Runs have an 80-tool-round limit (`maxTurns` in `touka.config.ts`), applied to new submissions and continuations in existing sessions too. A limit ends the run explicitly and preserves its history; `!continue` starts another bounded run. This bounds tool rounds, not total wall-clock time.
+Runs have an 80-tool-round limit (`maxTurns` in `config.ts`), applied to new submissions and continuations in existing sessions too. A limit ends the run explicitly and preserves its history; `!continue` starts another bounded run. This bounds tool rounds, not total wall-clock time.
 
 Operations expose `queued`, `running`, `done`, or `unanswered`. Pi 1.5 ends restart-limited tasks explicitly instead of parking them. After fixing a failure, authenticated `continue` resumes an idle transcript without inventing a new user message. Supply a new operation ID; repeating it returns the same receipt. Busy sessions return 409. A transcript with nothing to continue ends unanswered with `nothing_to_answer`. Model changes affect the next call, not an in-flight request. Registered tools enforce explicit grants and conservative replay safety; code work stops at PR creation, not merge or deployment.
 
